@@ -1,0 +1,244 @@
+---
+import { additionalWorks, career, cmWorks, horizontalWorks, selectedWorks, verticalWorks } from '../data/portfolio';
+
+const sections = [
+  { id: 'vertical', title: '1080×1920', works: verticalWorks },
+  { id: 'horizontal', title: '1920×1080', works: horizontalWorks },
+  { id: 'cm', title: '1520×1080', works: cmWorks },
+];
+---
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>動画ポートフォリオ | 玉那覇純子</title>
+    <link rel="icon" href="/favicon.svg" />
+  </head>
+  <body>
+    <div class="page">
+      <header>
+        <h1>Video Portfolio</h1>
+        <p>玉那覇純子 <span>／</span> 動画制作・編集</p>
+        <nav aria-label="ページ内ナビゲーション">
+          {sections.map(({ id, title }) => <a href={`#${id}`}>{title} ↓</a>)}
+          <a href="#profile">経歴・実績 ↓</a>
+        </nav>
+      </header>
+      <main>
+        {sections.map(({ id, title, works }) => (
+          <section id={id} aria-labelledby={`${id}-title`}>
+            <h2 id={`${id}-title`}>{title}</h2>
+            <div class:list={['grid', id]}>
+              {works.map((work) => (
+                <article>
+                  {work.src ? (
+                    <button
+                      type="button"
+                      class="media work-trigger"
+                      data-src={work.src}
+                      data-poster={work.poster}
+                      data-title={work.title ?? '動画'}
+                      data-year={work.year}
+                      data-orientation={id}
+                      data-format={work.format}
+                      data-role={work.role}
+                      aria-label={`${work.title ?? '動画'}を開く`}
+                      aria-haspopup="dialog"
+                    >
+                      {work.poster && <img src={work.poster} alt="" loading="lazy" />}
+                      <span class="play">▶ 再生</span>
+                    </button>
+                  ) : (
+                    <div class="media"><span>動画準備中</span></div>
+                  )}
+                  {(work.title || work.year) && (
+                    <h3 class="details">{work.title}{work.year && <span>（{work.year}）</span>}</h3>
+                  )}
+                </article>
+              ))}
+            </div>
+          </section>
+        ))}
+        <section id="profile" class="profile" aria-labelledby="profile-title">
+          <div class="profile-grid">
+            <div>
+              <h3>経歴</h3>
+              <ul>{career.map(item => <li>{item}</li>)}</ul>
+            </div>
+            <div>
+              <h3>主な制作実績</h3>
+              <ul>{selectedWorks.map(item => <li>{item}</li>)}</ul>
+            </div>
+            <div>
+              <h3>その他</h3>
+              <ul>
+                {additionalWorks.map(work => (
+                  <li>
+                    {work.title && <h4>{work.title}</h4>}
+                    {work.description}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </section>
+      </main>
+      <footer><a href="/gallery" target="_blank">自主制作ショートアニメを見る（カニカニワークス）</a></footer>
+    </div>
+
+    <dialog id="work-dialog" aria-labelledby="work-title">
+      <div class="dialog-heading">
+        <h2 id="work-title"><span id="work-name"></span><span id="work-year" hidden></span></h2>
+      </div>
+      <form method="dialog" class="dialog-close"><button aria-label="閉じる" autofocus>×</button></form>
+      <div class="video-frame">
+        <video controls playsinline preload="none"></video>
+      </div>
+      <p id="work-format" class="work-format" hidden></p>
+      <p id="work-role" class="work-role" hidden></p>
+    </dialog>
+
+    <script is:inline>
+      const dialog = document.querySelector('#work-dialog');
+      const player = dialog.querySelector('video');
+      const title = dialog.querySelector('#work-name');
+      const year = dialog.querySelector('#work-year');
+      const format = dialog.querySelector('#work-format');
+      const role = dialog.querySelector('#work-role');
+
+      function setText(element, value) {
+        element.textContent = value ?? '';
+        element.hidden = !value;
+      }
+
+      document.querySelectorAll('.work-trigger').forEach(button => {
+        button.addEventListener('click', () => {
+          const work = button.dataset;
+          title.textContent = work.title;
+          setText(year, work.year ? '（' + work.year + '）' : '');
+          setText(format, work.format);
+          setText(role, work.role);
+          dialog.dataset.orientation = work.orientation;
+          if (work.poster) player.poster = work.poster;
+          player.src = work.src;
+          dialog.showModal();
+        });
+      });
+
+      dialog.addEventListener('close', () => {
+        player.pause();
+        player.removeAttribute('src');
+        player.removeAttribute('poster');
+        player.load();
+      });
+    </script>
+  </body>
+</html>
+
+<style is:inline>
+  :root {
+    color-scheme: light;
+    font-family: system-ui, sans-serif;
+    background: #f8f8f8;
+    color: #333;
+  }
+
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  .page { max-width: 1040px; margin: auto; padding: clamp(20px, 5vw, 64px); }
+  header { padding: 0 0 32px; border-bottom: 1px solid #dedede; }
+  a { color: inherit; text-underline-offset: 5px; }
+  h1 { font-size: clamp(1.8rem, 5.5vw, 3.6rem); margin: 0 0 6px; }
+  header p { margin: 0; color: #333; }
+  header p span { padding-inline: .25em; }
+  nav { display: flex; flex-wrap: wrap; gap: 24px; margin-top: 26px; }
+
+  section { margin-top: 36px; scroll-margin-top: 20px; }
+  h2 { margin: 0 0 16px; font-size: 1.25rem; }
+  .grid { display: grid; gap: clamp(10px, 2vw, 22px); }
+  .vertical, .cm { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .horizontal { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .media {
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    border-radius: 10px;
+    border: 1px solid #dedede;
+    background: #f0f0f0;
+    color: #333;
+    font-size: .8rem;
+  }
+  .vertical .media { aspect-ratio: 9 / 16; }
+  .horizontal .media { aspect-ratio: 16 / 9; }
+  .cm .media { aspect-ratio: 7 / 5; }
+  .work-trigger {
+    position: relative;
+    width: 100%;
+    padding: 0;
+    cursor: pointer;
+    font: inherit;
+  }
+  .work-trigger img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .work-trigger img[src$="/jpx.jpg"],
+  .work-trigger img[src$="/bitcoin.jpg"] { transform: scale(1.02); }
+  .work-trigger img + .play { align-self: end; margin-bottom: 12px; }
+  .play { z-index: 1; background: white; border-radius: 999px; padding: .45rem .8rem; }
+  .profile { border-top: 1px solid #dedede; padding-top: 28px; }
+  .profile-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .details { margin: 0; padding: 10px 0 4px; overflow-wrap: anywhere; font-size: 1rem; }
+  .details span { font-size: .7em; font-weight: 400; white-space: nowrap; }
+  .profile-grid h3, .profile-grid h4 { margin: 0 0 8px; font-size: 1rem; font-weight: 700; }
+  .profile-grid p, .profile-grid ul { margin: 0; line-height: 1.7; }
+  .profile-grid ul { padding-inline-start: 1.2rem; }
+  footer { margin-top: 36px; border-top: 1px solid #dedede; padding-top: 18px; font-size: .8rem; }
+  dialog {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    max-width: calc(100% - 24px);
+    max-height: calc(100dvh - 24px);
+    overflow: auto;
+    overflow-wrap: anywhere;
+    --dialog-padding: clamp(16px, 4vw, 28px);
+    width: min(720px, calc(100% - 32px));
+    padding: var(--dialog-padding);
+    border: 1px solid #dedede;
+    border-radius: 12px;
+    background: #fff;
+    color: #333;
+  }
+  dialog::backdrop { background: #0008; }
+  .dialog-heading { margin-bottom: 10px; padding-inline-end: 32px; }
+  .dialog-close { position: absolute; top: 4px; right: 4px; margin: 0; }
+  .dialog-heading h2 { margin: 0; overflow-wrap: anywhere; }
+  .dialog-close button {
+    min-width: 36px;
+    min-height: 36px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 1.5rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+  #work-year { font-size: .875rem; font-weight: 400; }
+  dialog[data-orientation="vertical"] {
+    --video-height: max(100px, calc(100dvh - 160px - 2 * var(--dialog-padding)));
+    width: min(420px, calc(100% - 24px), calc(var(--video-height) * 9 / 16 + 2 * var(--dialog-padding) + 2px));
+  }
+  dialog[data-orientation="horizontal"] .video-frame { overflow: hidden; }
+  dialog[data-orientation="horizontal"] video { transform: scale(1.02); }
+  dialog video { display: block; width: 100%; height: auto; }
+  dialog .work-format { margin: 12px 0 0; font-size: .875rem; font-weight: 700; }
+  dialog .work-role { margin: 12px 0 0; font-size: .75rem; font-weight: 400; }
+  dialog .work-format:not([hidden]) + .work-role { margin-top: 4px; }
+
+  @media (max-width: 600px) {
+    .vertical, .cm { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .horizontal { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>
