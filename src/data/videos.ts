@@ -10,6 +10,42 @@ export type Film = {
 // 表示順は配列順。新作は同じ形式で1件追加します。
 export const films: Film[] = [
   {
+    "id": "arar_24",
+    "series": "kaitei",
+    "title": "24話「鯨落〜Whale Fall〜」",
+    "caption": "",
+    "poster": "/images/gallery/arar_24.png",
+    "src": "/videos/arar_24.mp4",
+    "published": true
+  },
+  {
+    "id": "arar_23",
+    "series": "kaitei",
+    "title": "23話「発足！踏まれ同盟」",
+    "caption": "",
+    "poster": "/images/gallery/arar_23.png",
+    "src": "/videos/arar_23.mp4",
+    "published": true
+  },
+  {
+    "id": "arar_22",
+    "series": "kaitei",
+    "title": "22話「マダラトビエイ」",
+    "caption": "",
+    "poster": "/images/gallery/arar_22.png",
+    "src": "/videos/arar_22.mp4",
+    "published": true
+  },
+  {
+    "id": "arar_21",
+    "series": "kaitei",
+    "title": "21話「リスク回避特別手当」",
+    "caption": "",
+    "poster": "/images/gallery/arar_21.png",
+    "src": "/videos/arar_21.mp4",
+    "published": true
+  },
+  {
     "id": "arar_20",
     "series": "kaitei",
     "title": "20話「カモメのチョナさん」",

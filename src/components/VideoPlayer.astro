@@ -1,0 +1,81 @@
+<dialog id="player-dialog" aria-labelledby="player-title" ><div class="player-shell"><button id="close-player" aria-label="動画を閉じる" autofocus>閉じる ×</button><video id="player" playsinline preload="none" tabindex="0" aria-label="動画。タップすると操作ボタンを表示します"></video><h2 id="player-title"></h2><p id="player-error" role="status" hidden>動画を読み込めませんでした。時間をおいてお試しください。</p><div class="player-nav"><button id="previous">← 前の作品</button><button id="next">次の作品 →</button></div></div></dialog>
+<script>
+const dialog = document.querySelector<HTMLDialogElement>('#player-dialog')!;
+const video = document.querySelector<HTMLVideoElement>('#player')!;
+const cards = Array.from(document.querySelectorAll<HTMLButtonElement>('.film-card:not(:disabled)'));
+const previous = document.querySelector<HTMLButtonElement>('#previous')!;
+const next = document.querySelector<HTMLButtonElement>('#next')!;
+let current = 0;
+let opener: HTMLButtonElement | undefined;
+let oldOverflow = '';
+let controlsTimer: ReturnType<typeof setTimeout> | undefined;
+function clearControlsTimer() {
+  if (controlsTimer !== undefined) clearTimeout(controlsTimer);
+  controlsTimer = undefined;
+}
+function revealControls() {
+  clearControlsTimer();
+  video.controls = true;
+  if (!video.paused) controlsTimer = setTimeout(() => {
+    video.controls = false;
+  }, 2500);
+}
+video.addEventListener('playing', () => {
+  clearControlsTimer();
+  video.controls = false;
+});
+video.addEventListener('pause', () => {
+  clearControlsTimer();
+  video.controls = true;
+});
+video.addEventListener('ended', revealControls);
+video.addEventListener('click', (event) => {
+  if (!video.controls) {
+    event.preventDefault();
+    revealControls();
+  }
+});
+video.addEventListener('keydown', (event) => {
+  if (event.key === ' ' || event.key === 'Enter') {
+    event.preventDefault();
+    if (video.paused) video.play().catch(revealControls);
+    else video.pause();
+  } else {
+    clearControlsTimer();
+    video.controls = true;
+  }
+});
+function showFilm(index: number) {
+  current = index;
+  const card = cards[index];
+  video.pause();
+  clearControlsTimer();
+  video.controls = false;
+  document.querySelector('#player-error')!.setAttribute('hidden', '');
+  document.querySelector('#player-title')!.textContent = card.dataset.title!;
+  video.poster = card.querySelector("img")?.src || "";
+  video.src = card.dataset.src!;
+  video.load();
+  previous.disabled = index === 0;
+  next.disabled = index === cards.length - 1;
+  video.play().catch(revealControls);
+}
+cards.forEach((card,index)=>card.addEventListener('click',()=>{
+  opener = card;
+  oldOverflow = document.body.style.overflow;
+  dialog.showModal();
+  document.body.style.overflow = 'hidden';
+  showFilm(index);
+}));
+document.querySelector('#close-player')!.addEventListener('click',()=>dialog.close());
+dialog.addEventListener('click',event=>{if(event.target===dialog) {const r=dialog.getBoundingClientRect(); const e=event as MouseEvent;if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom) dialog.close();}});
+dialog.addEventListener('close',()=>{video.pause();clearControlsTimer();video.removeAttribute('src');video.load();document.body.style.overflow=oldOverflow;opener?.focus();});
+video.addEventListener('error',()=>{if(video.hasAttribute('src')) document.querySelector('#player-error')!.removeAttribute('hidden');});
+previous.addEventListener('click',()=>{if(current>0)showFilm(current-1)});
+next.addEventListener('click',()=>{if(current<cards.length-1)showFilm(current+1)});
+</script>
+<style>
+dialog{border:0;border-radius:12px;padding:8px 10px;background:#f3f2ec;color:#333;max-width:calc(100vw - 12px);max-height:calc(100dvh - 12px);width:fit-content;overflow:auto}dialog::backdrop{background:#142d2fe8}.player-shell{display:flex;flex-direction:column;align-items:center;gap:5px}#close-player{align-self:flex-end}#player{display:block;background:transparent;width:auto;max-width:100%;height:calc(100dvh - 130px);aspect-ratio:9/16;object-fit:contain}#player-title{font-size:12px;line-height:1.5;font-weight:400;margin:0;max-width:100%;text-align:center}.player-nav{display:flex;justify-content:space-between;width:100%;gap:12px}.player-shell button{font:inherit;font-size:12px;line-height:1.4;min-height:32px;padding:6px 8px;border:0;border-radius:0;background:transparent;color:inherit;cursor:pointer}.player-shell button:hover{text-decoration:underline}.player-shell button:disabled{opacity:.4;cursor:default}
+button:focus-visible,video:focus-visible{outline:2px solid #333;outline-offset:3px}
+#close-player:focus-visible{outline:none;text-decoration:underline;text-underline-offset:3px}
+</style>

@@ -1,4 +1,8 @@
 ---
+import { films } from '../data/videos';
+import VideoPlayer from '../components/VideoPlayer.astro';
+const episodes = films.filter(f => f.series === 'kaitei' && f.published);
+const akutanFilm = films.find(f => f.series === 'akutan' && f.published)!;
 ---
 <html lang="ja">
   <head>
@@ -33,7 +37,6 @@
 
       <div class="header-divider"></div>
 <nav class="header-nav">
-
   <div class="nav-works">
     <a href="#works">
       <img class="nav-img" src="/images/nav_works.svg" alt="works">
@@ -65,7 +68,6 @@
 </button>
 
 <nav class="mobile-menu" aria-hidden="true">
-
   <button class="mobile-menu-close" type="button">×</button>
 
  <a href="#works">
@@ -246,21 +248,19 @@
               <button class="accordion-trigger" type="button">ショートアニメを見る</button>
               <div class="accordion-content">
               <div class="accordion-content-inner">
-             <div class="button-area">
-  <a
-  class="button"
-  href="https://www.tiktok.com/@kanikaniworks"
-  target="_blank"
-  rel="noopener noreferrer"
-  style="
-    --button-bg: var(--accent-blue);
-    --button-hover: var(--blue);
-  "
->
-     <span>TikTok</span>
-  </a>
-  <p class="button-note">TikTokにて毎週木曜配信中です</p>
-</div>
+                <div class="episode-slider" role="region" aria-label="海底あるある 全24話" tabindex="0">
+                  {episodes.map(f => (
+                    <article class="episode-slide">
+                      <button class="film-card" type="button" data-src={f.src} data-title={f.title} aria-label={`${f.title}を再生`}>
+                        <span class="episode-poster">
+                          <img src={f.poster} alt="" loading="lazy" width="640" height="640" />
+                          <span class="episode-play" aria-hidden="true">▶</span>
+                        </span>
+                      </button>
+                      <h3 title={f.title}>{f.title}</h3>
+                    </article>
+                  ))}
+                </div>
               </div>
               </div>
             </div>
@@ -374,6 +374,15 @@
         <img src="/images/akmk12.png" alt="そらにまうレジぶくろ">
         <p>そらにまうレジぶくろ</p>
       </section>
+      <section class="character-slide">
+        <button class="film-card akutan-film-card" data-src={akutanFilm.src} data-title={akutanFilm.title} aria-label="アクタンモクタン 21首ショートアニメを再生">
+          <span class="episode-poster">
+            <img src={akutanFilm.poster} alt="" width="640" height="640" loading="lazy">
+            <span class="episode-play" aria-hidden="true">▶</span>
+          </span>
+        </button>
+        <p>21首ショートアニメ</p>
+      </section>
       
 
     </div>
@@ -402,7 +411,7 @@
                   <p>古書ラテラ舎</p>
 <p>くじらブックス＆Zou Cafe</p>
 <p>本と商い ある日、 </p>
-<p>沖縄県立図書館</p>
+<p>沖縄県立図書館</p>  
 <p><a href="https://kanikaniworks.stores.jp/" target="_blank" rel="noopener noreferrer">STORES</a></p>
  </div><div class="sub-note">
     お取り扱いいただける店舗を募集しています。
@@ -562,28 +571,13 @@
               <div class="accordion-content">
               <div class="accordion-content-inner">
                 <div class="info-card-text">
-                  <p>カニカニワークスは2010年に結成した、元書店員二人による沖縄在住の夫婦ユニットです。JUNEはクリエイティブ担当、YASUはナレッジ担当。ネコ２匹は癒し担当。どうぞよろしくお願いいたします。</p>
+                  <p>カニカニワークスは2010年に結成した、元書店員二人による沖縄在住の夫婦ユニットです。JUNEはクリエイティブ担当、YASUはナレッジ担当。<br><br>
+              広告動画で収入を得ていましたが、AIの普及に伴い仕事が来なくなったため、期限と目標の数字を決め、独自IPをショートアニメやZINEに展開して食べていけるか実験しました。結果、１ピコの希望も見出せなかったので、今後は現実性と身体性のある仕事に移行する所存です。</p>
                 </div>
                 </div>
               </div>
             </div>
-     <div class="accordion">
-              <button class="accordion-trigger" type="button">制作内容</button>
-              <div class="accordion-content">
-              <div class="accordion-content-inner center-content">
-                
-                  <p>絵本</p>
-                  <p>マンガ</p>
-                  <p>４コママンガ</p>
-                  <p>エッセイ</p>
-                  <p>イラスト</p>
-                   <p>キャラクター</p>
-                   <p>短歌</p>
-                   <p>番組企画</p>
-<p>広告動画</p>
-                </div>
-              </div>
-            </div>
+    
 
          
  <div id="news" class="accordion is-open">
@@ -591,17 +585,14 @@
 
   <div class="accordion-content">
     <div class="accordion-content-inner">
+
     <div class="news-item">
-        <p class="news-date">2026.09.28</p>
-        <p class="news-text"><a class="text-link" href="/press/hallucigenia/">『海底あるある』「ハルキ構文のハルキゲニア」に関するプレスリリースを公開しました</a></p>
-      </div>
-    <div class="news-item">
-        <p class="news-date">2026.09.01</p>
-        <p class="news-text"><a class="text-link" href="/press/ebidance/">『海底あるある』新エピソードに関するプレスリリースを公開しました</a></p>
+        <p class="news-date">2026.12.10</p>
+        <p class="news-text"><a class="text-link" href="/press/geiraku/">『海底あるある』最終回に関するプレスリリースを公開しました</a></p>
       </div>
       <div class="news-item">
-        <p class="news-date">2026.07.02</p>
-        <p class="news-text">海底あるある ショートアニメ第1話を公開しました。</p>
+        <p class="news-date">2026.12.10</p>
+        <p class="news-text">令和版『海底あるある』第24話（最終回）「鯨落〜Whale Fall」をアップしました。</p>
       </div>
 
    
@@ -697,6 +688,7 @@
   <img src="/images/nav_top.svg" alt="トップへ戻る">
 </a>
     </footer>
+    <VideoPlayer />
   </body>
 </html>
 
@@ -2033,4 +2025,21 @@ body {
 
 }
 
+</style>
+
+<style>
+.episode-slider{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:6px 0 6px;overscroll-behavior-x:contain}
+.episode-slide{flex:0 0 100%;min-width:0;scroll-snap-align:center;scroll-snap-stop:always;text-align:center}
+.film-card{display:block;width:100%;padding:0;border:0;background:none;color:inherit;cursor:pointer}
+.episode-poster{display:block;position:relative;aspect-ratio:1;border:1px solid white;border-radius:15px;overflow:hidden}
+.akutan-film-card{display:flex;align-items:center;justify-content:center;aspect-ratio:600/450}
+.akutan-film-card .episode-poster{width:50%;box-sizing:border-box}
+.episode-poster img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:contain}
+.episode-play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);padding:8px 16px;border-radius:30px;background:#fffe;font-size:14px}
+.episode-slide h3{margin:24px 0 12px;font-family:var(--font-title);font-size:14px;font-weight:500;line-height:1.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.film-card:focus-visible,.episode-slider:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.episode-slider::-webkit-scrollbar{height:12px}
+.episode-slider::-webkit-scrollbar-track{background:var(--scrollbar-track);border-radius:999px}
+.episode-slider::-webkit-scrollbar-thumb{background:var(--scrollbar-thumb);border-radius:999px}
+@media(prefers-reduced-motion:reduce){.episode-slider{scroll-behavior:auto}}
 </style>
